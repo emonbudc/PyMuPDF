@@ -39,7 +39,7 @@ PY_DIR="$WORK/pymupdf"
 
 patch_file() {
   local f="$1" old="$2" new="$3"
-  if grep -qF "$(printf '%s' "$new" | head -1)" "$f"; then
+  if python3 -c "import sys; sys.exit(0 if sys.argv[2] in open(sys.argv[1]).read() else 1)" "$f" "$new"; then
     echo "  already patched: $f"
   elif grep -qF "$old" "$f"; then
     python3 - "$f" "$old" "$new" <<'PYEOF'
@@ -117,13 +117,9 @@ def _get_soname(path):
     return path
 '''
     # insert after the linux/openbsd platform definitions
-    m = re.search(r"(?m)^openbsd = .*\n", s)
-    if m:
-        s = s[:m.end()] + helper + s[m.end():]
-    else:
-        m = re.search(r"(?m)^linux = .*\n", s)
-        assert m, "platform definitions not found in setup.py"
-        s = s[:m.end()] + helper + s[m.end():]
+    m = re.search(r"(?m)^import pipcl\n", s)
+    assert m, "import pipcl not found in setup.py"
+    s = s[:m.end()] + helper + s[m.end():]
     s = s.replace('pipcl.get_soname(', '_get_soname(')
     open(f, 'w', encoding='utf-8').write(s)
     print("  patched setup.py soname handling")
