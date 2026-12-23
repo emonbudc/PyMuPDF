@@ -129,6 +129,10 @@ else:
     print("  setup.py already patched")
 PYEOF
 
+# G: disable mupdf autovenv (it hides system libclang/pipcl)
+sed -i -e '/^autovenv\.enter()$/d' "$MU_DIR/scripts/wrap/__main__.py"
+grep -n "autovenv" "$MU_DIR/scripts/wrap/__main__.py" | head -3 || true
+
 echo "== PDF-only trim (config.h) =="
 CFG="$MU_DIR/include/mupdf/fitz/config.h"
 for feat in XPS CBZ HTML FB2 MOBI EPUB OFFICE; do
