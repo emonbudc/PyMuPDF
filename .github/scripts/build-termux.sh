@@ -173,9 +173,9 @@ doc2 = pymupdf.open()
 doc2.new_page()
 doc.insert_pdf(doc2)
 assert doc.page_count == 2
-doc.save("/tmp/t.pdf", encryption=pymupdf.PDF_ENCRYPT_AES_256,
+doc.save("$HOME/t.pdf", encryption=pymupdf.PDF_ENCRYPT_AES_256,
          owner_pw="owner", user_pw="user")
-d3 = pymupdf.open("/tmp/t.pdf")
+d3 = pymupdf.open("$HOME/t.pdf")
 assert d3.needs_pass and d3.authenticate("user")
 print("SMOKE TEST PASSED")
 PY
