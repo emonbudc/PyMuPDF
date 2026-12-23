@@ -21,6 +21,8 @@ pkg update -y
 pkg install -y python clang llvm libllvm make swig git binutils patchelf pkg-config
 python3 --version; clang --version | head -1; swig -version | head -2
 pip install --upgrade pip pipcl libclang
+ls "$PREFIX"/lib/libclang* 2>/dev/null || echo "no libclang in PREFIX/lib"
+python3 -c "import clang.cindex; print(clang.cindex.Index.create())" || echo "clang.cindex Index.create failed (will patch library path)"
 
 echo "== copy fork source =="
 rm -rf "$WORK/pymupdf"
@@ -89,6 +91,17 @@ patch_file "$MU_DIR/scripts/wrap/__main__.py" \
 patch_file "$MU_DIR/scripts/wrap/__main__.py" \
 "                        if so_version and state.state_.linux:" \
 "                        if so_version and (state.state_.linux or state.state_.android):"
+
+# F: point clang.cindex at Termux libclang.so
+patch_file "$MU_DIR/scripts/wrap/state.py" \
+"try:
+    import clang.cindex" \
+"try:
+    import clang.cindex
+    import glob as _glob, os as _os
+    _libs = sorted(_glob.glob(_os.environ.get('PREFIX','') + '/lib/libclang.so*'))
+    if _libs:
+        clang.cindex.Config.set_library_file(_libs[0])"
 
 echo "== Android patch (pymupdf setup.py soname) =="
 grep -n "^linux = \|^openbsd = \|get_soname" "$PY_DIR/setup.py" | head
