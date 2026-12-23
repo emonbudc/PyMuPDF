@@ -146,7 +146,9 @@ export CFLAGS="-O2" CXXFLAGS="-O2"
 # link Android log lib if referenced
 export LDFLAGS="-llog"
 cd "$PY_DIR"
-pip wheel . --no-deps --no-build-isolation -w "$WORK/wheelout" -v 2>&1 | tail -50
+echo "diag: PREFIX=$PREFIX"
+(cd "$MU_DIR" && python3 -c "import clang.cindex; print('diag index', clang.cindex.Index.create())") || echo "diag index FAILED in mupdf dir"
+pip wheel . --no-deps --no-build-isolation -w "$WORK/wheelout" -v
 ls -lh "$WORK/wheelout"
 
 echo "== install + smoke test =="
