@@ -99,7 +99,7 @@ patch_file "$MU_DIR/scripts/wrap/state.py" \
 "try:
     import clang.cindex
     import glob as _glob, os as _os
-    _libs = sorted(_glob.glob(_os.environ.get('PREFIX','') + '/lib/libclang.so*'))
+    _libs = sorted(_glob.glob(_os.environ.get('PREFIX','') + '/lib/libclang.so''))
     if _libs:
         clang.cindex.Config.set_library_file(_libs[0])"
 
