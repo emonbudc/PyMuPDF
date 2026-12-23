@@ -20,7 +20,7 @@ echo "== pkg install =="
 pkg update -y
 pkg install -y python clang llvm libllvm make swig git binutils patchelf pkg-config
 python3 --version; clang --version | head -1; swig -version | head -2
-pip install --upgrade pip pipcl
+pip install --upgrade pip pipcl libclang
 
 echo "== copy fork source =="
 rm -rf "$WORK/pymupdf"
