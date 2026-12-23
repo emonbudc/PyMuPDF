@@ -1,0 +1,37 @@
+name: Termux wheel (aarch64)
+
+# Builds pymupdf-lite (PDF only, no OCR) for Termux/Android aarch64 inside
+# the official Termux docker image, on a native arm64 runner (no QEMU).
+# Manual trigger only. Wheel is uploaded as a build artifact for personal
+# use; no release/PyPI publishing. AGPL-3.0.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build wheel inside Termux docker (aarch64)
+        run: |
+          mkdir -p wheelout && chmod 777 wheelout
+          docker run --rm --privileged \
+            -v "$PWD:/src:ro" \
+            -v "$PWD/wheelout:/out" \
+            termux/termux-docker:aarch64 \
+            bash /src/.github/scripts/build-termux.sh
+
+      - name: Show wheel
+        run: ls -lh wheelout/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pymupdf-lite-termux-aarch64
+          path: wheelout/*.whl
+          if-no-files-found: error
