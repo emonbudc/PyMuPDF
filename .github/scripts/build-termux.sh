@@ -92,17 +92,6 @@ patch_file "$MU_DIR/scripts/wrap/__main__.py" \
 "                        if so_version and state.state_.linux:" \
 "                        if so_version and (state.state_.linux or state.state_.android):"
 
-# F: point clang.cindex at Termux libclang.so
-patch_file "$MU_DIR/scripts/wrap/state.py" \
-"try:
-    import clang.cindex" \
-"try:
-    import clang.cindex
-    import glob as _glob, os as _os
-    _libs = sorted(_glob.glob(_os.environ.get('PREFIX','') + '/lib/libclang.so'))
-    if _libs:
-        clang.cindex.Config.set_library_file(_libs[0])"
-
 echo "== Android patch (pymupdf setup.py soname) =="
 grep -n "^linux = \|^openbsd = \|get_soname" "$PY_DIR/setup.py" | head
 python3 - "$PY_DIR/setup.py" <<'PYEOF'
