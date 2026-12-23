@@ -18,7 +18,7 @@ uname -m; python3 --version || true
 
 echo "== pkg install =="
 pkg update -y
-pkg install -y python clang make swig libclang git binutils patchelf pkg-config
+pkg install -y python clang llvm libllvm make swig git binutils patchelf pkg-config
 python3 --version; clang --version | head -1; swig -version | head -2
 pip install --upgrade pip pipcl
 
