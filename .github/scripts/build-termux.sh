@@ -145,6 +145,7 @@ export PYMUPDF_SETUP_MUPDF_OVERWRITE_CONFIG=0
 export CFLAGS="-O2" CXXFLAGS="-O2"
 # link Android log lib if referenced
 export LDFLAGS="-llog"
+export MUPDF_NO_AUTOVENV=1
 cd "$PY_DIR"
 echo "diag: PREFIX=$PREFIX"
 (cd "$MU_DIR" && python3 -c "import clang.cindex; print('diag index', clang.cindex.Index.create())") || echo "diag index FAILED in mupdf dir"
